@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import { DiceThreeIcon } from "@phosphor-icons/react";
 
-import type { Route } from "./+types/new";
+import type { Route } from "./+types/index";
 import TextInput from "~/ui/text-input";
 import Button from "~/ui/button";
 import { useProjectStore } from "~/features/base/project.store";
