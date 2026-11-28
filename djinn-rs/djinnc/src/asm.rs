@@ -166,6 +166,38 @@ mod tests {
     }
 
     #[test]
+    fn test_resolve_label_references_in_non_main_process() {
+        let res = compile("~main:\nnoop\n~foo:\njmp @label\n@label:");
+        assert_eq!(
+            res,
+            Ok(Rom::new(HashMap::from([
+                (
+                    ProcessType(1),
+                    ProcessDefinition::new(
+                        ProcessType(1),
+                        vec![Instruction::new(
+                            Opcode::NoOp,
+                            Location { line: 2, column: 1 }
+                        )],
+                        vec![]
+                    )
+                ),
+                (
+                    ProcessType(2),
+                    ProcessDefinition::new(
+                        ProcessType(2),
+                        vec![Instruction::new(
+                            Opcode::Jump(1),
+                            Location { line: 4, column: 1 }
+                        )],
+                        vec![]
+                    )
+                )
+            ])))
+        );
+    }
+
+    #[test]
     fn test_resolve_label_references_returns_unknown_label_error() {
         let res = compile("~main:\njmp @label");
         assert_eq!(
