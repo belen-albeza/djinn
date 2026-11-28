@@ -47,6 +47,10 @@
   --shadow-grotesk-ink-pressed: 2px 2px 0 var(--color-ink);
   --shadow-grotesk-error: 4px 4px 0 var(--color-error-700);
 
+
+  /* spacing */
+  --spacing-sprite-canvas: 512px;
+  --spacing-sprite-palette: 256px;
 }
 
 @utility anchor-* {

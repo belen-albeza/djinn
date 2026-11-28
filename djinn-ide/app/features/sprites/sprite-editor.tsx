@@ -1,0 +1,34 @@
+import Button from "~/ui/button";
+import { EyedropperIcon } from "@phosphor-icons/react";
+
+export function Toolbar() {
+  return (
+    <section className="h-min">
+      <Button icon={EyedropperIcon} iconSize={32} variant="ghost" />
+    </section>
+  );
+}
+
+export function DrawingArea() {
+  return (
+    <section className="bg-black w-sprite-canvas h-sprite-canvas"></section>
+  );
+}
+
+export function Palette() {
+  return (
+    <section className="bg-black text-white w-sprite-palette h-sprite-palette"></section>
+  );
+}
+
+export default function SpriteEditor() {
+  return (
+    <article className={"grid grid-rows-[auto_auto] h-min gap-2 m-2"}>
+      <section className="grid grid-cols-[auto_auto_auto] gap-2 max-w-fit">
+        <Toolbar />
+        <DrawingArea />
+        <Palette />
+      </section>
+    </article>
+  );
+}
