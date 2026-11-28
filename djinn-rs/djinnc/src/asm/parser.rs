@@ -59,6 +59,9 @@ impl Parser {
         lexer: &mut Lexer,
         analyzer: &mut Analyzer,
     ) -> Result<Option<ProcessNode>> {
+        // every process has its own pc
+        self.pc = 0;
+
         // Stop parsing at EOF
         if self.consume_peeked(lexer, TokenKind::Eof)?.is_some() {
             return Ok(None);
