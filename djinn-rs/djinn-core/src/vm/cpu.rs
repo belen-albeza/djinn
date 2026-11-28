@@ -56,7 +56,7 @@ impl Cpu {
                 }
 
                 // initialize locals from args
-                for arg in args.iter() {
+                for arg in args.iter().rev() {
                     let value = self.pop_stack()?;
                     ctx.locals.poke(process_id, *arg, value)?;
                 }
