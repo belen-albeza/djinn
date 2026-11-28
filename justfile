@@ -19,5 +19,6 @@ build: build-wasm
     bun --cwd djinn-ide build
 
 test: test-wasm
+    bun --cwd djinn-ide lint
     bun --cwd djinn-ide test
 

@@ -13,14 +13,15 @@ pub struct Project {
     title: String,
     #[serde(rename = "sourceCode")]
     source_code: String,
+    #[serde(rename = "palette")]
+    palette: [u32; 16],
 }
 
 #[wasm_bindgen]
 pub fn build(project: Project) -> Result<Emulator, DjinnErrorList> {
     let cart = djinnc::bundle(&project.title, &project.source_code.to_ascii_lowercase())
         .map_err(|e| DjinnErrorList(vec![DjinnError::from(e)]))?;
-
-    Ok(Emulator::new(cart))
+    Ok(Emulator::new(cart, project.palette))
 }
 
 #[wasm_bindgen(start)]

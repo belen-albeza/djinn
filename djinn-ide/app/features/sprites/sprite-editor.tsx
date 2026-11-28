@@ -1,5 +1,7 @@
 import Button from "~/ui/button";
 import { EyedropperIcon } from "@phosphor-icons/react";
+import { Palette } from "./palette";
+import { useProjectStore } from "~/features/base/project.store";
 
 export function Toolbar() {
   return (
@@ -15,19 +17,13 @@ export function DrawingArea() {
   );
 }
 
-export function Palette() {
-  return (
-    <section className="bg-black text-white w-sprite-palette h-sprite-palette"></section>
-  );
-}
-
 export default function SpriteEditor() {
   return (
     <article className={"grid grid-rows-[auto_auto] h-min gap-2 m-2"}>
       <section className="grid grid-cols-[auto_auto_auto] gap-2 max-w-fit">
         <Toolbar />
         <DrawingArea />
-        <Palette />
+        <Palette colors={useProjectStore.getState().palette} />
       </section>
     </article>
   );
