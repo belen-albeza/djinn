@@ -8,13 +8,18 @@ import {
 import { getByAccessibleText, renderWithRouter } from "#test/testing-library";
 import {
   defaultProject,
+  type Palette,
   useProjectStore,
   type ProjectSnapshot,
 } from "~/features/base/project.store";
 import Header from "./header";
 
+function anyPalette(): Palette {
+  return [...defaultProject.palette];
+}
+
 function anyProjectWithTitle(title: string): ProjectSnapshot {
-  return { title, sourceCode: "" };
+  return { title, sourceCode: "", palette: anyPalette() };
 }
 
 beforeEach(() => {

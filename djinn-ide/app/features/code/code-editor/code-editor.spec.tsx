@@ -4,9 +4,15 @@ import { mockAsmLezer, restoreAsmLezer } from "#test/asm-lezer";
 import { restoreDjinnDevWasm } from "#test/djinn-dev-wasm";
 import {
   useProjectStore,
+  type Palette,
+  defaultProject,
   type ProjectSnapshot,
 } from "~/features/base/project.store";
 import { useStatusBarStore } from "~/features/base/status-bar/status.store";
+
+function anyPalette(): Palette {
+  return [...defaultProject.palette];
+}
 
 await mockAsmLezer();
 
@@ -18,7 +24,7 @@ afterAll(() => {
 const { default: CodeEditor } = await import("./code-editor");
 
 function anyProjectWithSourceCode(sourceCode: string): ProjectSnapshot {
-  return { title: "Lorem", sourceCode };
+  return { title: "Lorem", sourceCode, palette: anyPalette() };
 }
 
 describe("CodeEditor", () => {

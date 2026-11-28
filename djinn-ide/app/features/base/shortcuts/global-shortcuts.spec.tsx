@@ -4,6 +4,7 @@ import { mockDjinnDevWasm, restoreDjinnDevWasm } from "#test/djinn-dev-wasm";
 import { useProjectStore } from "~/features/base/project.store";
 import { useStatusBarStore } from "~/features/base/status-bar/status.store";
 import { useEditorStore } from "~/features/code/code-editor/editor.store";
+import { type Palette, defaultProject } from "~/features/base/project.store";
 
 afterAll(() => {
   restoreDjinnDevWasm();
@@ -11,6 +12,10 @@ afterAll(() => {
 
 const { useGlobalShortcuts } = await import("./use-global-shortcuts");
 const { globalShortcuts } = await import("./global-shortcuts");
+
+function anyPalette(): Palette {
+  return [...defaultProject.palette];
+}
 
 function Harness() {
   useGlobalShortcuts(globalShortcuts);
@@ -28,7 +33,11 @@ describe("Global shortcuts", () => {
 
   it("Saves the editor contents with Mod-s", () => {
     useEditorStore.getState().setReadCodeFn(() => "; edited source");
-    useProjectStore.setState({ title: "Lorem", sourceCode: "" });
+    useProjectStore.setState({
+      title: "Lorem",
+      sourceCode: "",
+      palette: anyPalette(),
+    });
 
     render(<Harness />);
 
@@ -42,7 +51,11 @@ describe("Global shortcuts", () => {
     const build = mock();
     await mockDjinnDevWasm({ build });
 
-    useProjectStore.setState({ title: "Lorem", sourceCode: "" });
+    useProjectStore.setState({
+      title: "Lorem",
+      sourceCode: "",
+      palette: anyPalette(),
+    });
     useEditorStore.getState().setReadCodeFn(() => "; Hello, world!");
     render(<Harness />);
 
@@ -52,6 +65,7 @@ describe("Global shortcuts", () => {
       expect(build).toHaveBeenCalledWith({
         title: "Lorem",
         sourceCode: "; Hello, world!",
+        palette: anyPalette(),
       });
     });
     expect(useStatusBarStore.getState().messages).toEqual([

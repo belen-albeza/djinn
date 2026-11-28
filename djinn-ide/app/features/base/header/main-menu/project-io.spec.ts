@@ -1,6 +1,14 @@
 import { it, expect, describe, beforeEach, spyOn } from "bun:test";
 import { downloadProject, loadProject } from "./project-io";
-import { useProjectStore } from "~/features/base/project.store";
+import {
+  type Palette,
+  useProjectStore,
+  defaultProject,
+} from "~/features/base/project.store";
+
+function anyPalette(): Palette {
+  return [...defaultProject.palette];
+}
 
 beforeEach(() => {
   useProjectStore.getState().reset();
@@ -8,9 +16,11 @@ beforeEach(() => {
 
 describe("downloadProject", () => {
   it("Downloads the current project as JSON", async () => {
-    useProjectStore
-      .getState()
-      .setProject({ title: "Piñata: 🪅!", sourceCode: "; Hello, world!" });
+    useProjectStore.getState().setProject({
+      title: "Piñata: 🪅!",
+      sourceCode: "; Hello, world!",
+      palette: anyPalette(),
+    });
 
     let saved: { filename: string; blob: Blob } | undefined;
     downloadProject((filename, blob) => {
@@ -22,6 +32,7 @@ describe("downloadProject", () => {
     expect(JSON.parse(await saved!.blob.text())).toEqual({
       title: "Piñata: 🪅!",
       sourceCode: "; Hello, world!",
+      palette: anyPalette(),
     });
   });
 });
@@ -29,12 +40,17 @@ describe("downloadProject", () => {
 describe("loadProject", () => {
   it("Loads a chosen project into the store", async () => {
     const result = await loadProject(async () =>
-      JSON.stringify({ title: "Loaded", sourceCode: "; Hello, world!" }),
+      JSON.stringify({
+        title: "Loaded",
+        sourceCode: "; Hello, world!",
+        palette: anyPalette(),
+      }),
     );
 
     expect(result).toBe("success");
     expect(useProjectStore.getState().title).toBe("Loaded");
     expect(useProjectStore.getState().sourceCode).toBe("; Hello, world!");
+    expect(useProjectStore.getState().palette).toEqual(anyPalette());
   });
 
   it("Reports an error for malformed project data", async () => {

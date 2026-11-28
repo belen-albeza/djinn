@@ -2,16 +2,37 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { z } from "zod";
 
+type TupleOf<
+  T,
+  N extends number,
+  Acc extends T[] = [],
+> = Acc["length"] extends N ? Acc : TupleOf<T, N, [...Acc, T]>;
+
+export type Palette = TupleOf<number, 16>;
+
 export const projectSchema = z.object({
   title: z.string(),
   sourceCode: z.string(),
+  palette: z.custom<Palette>(
+    (val): val is Palette =>
+      Array.isArray(val) &&
+      val.length === 16 &&
+      val.every((n) => typeof n === "number"),
+  ),
 });
 
 export type ProjectSnapshot = z.infer<typeof projectSchema>;
 
+const defaultPalette: Palette = [
+  0x000000, 0x1d2b53, 0x7e2553, 0x008751, 0xab5236, 0x5f574f, 0xc2c3c7,
+  0xfff1e8, 0xff004d, 0xffa300, 0xffec27, 0x00e436, 0x29adff, 0x83769c,
+  0xff77a8, 0xffccaa,
+];
+
 export const defaultProject: ProjectSnapshot = {
   title: "",
   sourceCode: "",
+  palette: defaultPalette,
 };
 
 interface ProjectStore extends ProjectSnapshot {
