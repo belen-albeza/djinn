@@ -19,7 +19,10 @@ export function DrawingArea() {
 
 export default function SpriteEditor() {
   return (
-    <article className={"grid grid-rows-[auto_auto] h-min gap-2 m-2"}>
+    <article
+      data-testid="sprite-editor"
+      className={"grid grid-rows-[auto_auto] h-min gap-2 m-2"}
+    >
       <section className="grid grid-cols-[auto_auto_auto] gap-2 max-w-fit">
         <Toolbar />
         <DrawingArea />

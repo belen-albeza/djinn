@@ -18,7 +18,9 @@ dev: build-wasm
 build: build-wasm
     bun --cwd djinn-ide build
 
-test: test-wasm
+test-ide:
     bun --cwd djinn-ide lint
     bun --cwd djinn-ide test
+
+test: test-wasm test-ide
 
