@@ -98,7 +98,7 @@ impl VideoDevice {
     }
 
     fn exec_put_pixel(&mut self, stack: &mut impl ValueStack, location: Location) -> Result<bool> {
-        let color = stack.pop(location)?.as_int().rem_euclid(15) as u8;
+        let color = stack.pop(location)?.as_int().rem_euclid(16) as u8;
         let z = stack.pop(location)?.as_int();
         let y = stack.pop(location)?.as_int();
         let x = stack.pop(location)?.as_int();
