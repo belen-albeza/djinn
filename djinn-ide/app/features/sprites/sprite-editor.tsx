@@ -1,10 +1,20 @@
+import { useRef, useEffect } from "react";
+
 import Button from "~/ui/button";
 import TabSwitch from "~/ui/tab-switch";
 import { useState } from "react";
 
 import { EyedropperIcon } from "@phosphor-icons/react";
 import { Palette } from "./palette";
-import { useProjectStore } from "~/features/base/project.store";
+import {
+  useProjectStore,
+  type Palette as PaletteType,
+} from "~/features/base/project.store";
+
+const PAGE_ROWS = 4;
+const PAGE_COLS = 16;
+const CELL_SIZE = 8;
+const PAGE_PIXELS = PAGE_COLS * CELL_SIZE * PAGE_ROWS * CELL_SIZE;
 
 export function Toolbar() {
   return (
@@ -30,45 +40,84 @@ export function DrawingArea({
   );
 }
 
-export function SpriteBankViewer() {
-  const PanelContent = ({ page }: { page: number }) => {
-    return (
-      <>
-        <canvas
-          className="bg-black w-sprite-bank-width h-sprite-bank-height"
-          width={8}
-          height={8}
-        ></canvas>
-      </>
-    );
-  };
+// Uint32 array stores in little endian, but image data is RGBA, so we need to convert to ABGR
+function toABGR(palette: PaletteType): Uint32Array {
+  return Uint32Array.from(
+    palette,
+    (rgb) =>
+      0xff000000 | ((rgb & 0xff) << 16) | (rgb & 0xff00) | ((rgb >> 16) & 0xff),
+  );
+}
 
+function drawPage(
+  canvas: HTMLCanvasElement,
+  memory: Uint8Array,
+  palette: PaletteType,
+  page: number,
+) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const image = new ImageData(PAGE_COLS * CELL_SIZE, PAGE_ROWS * CELL_SIZE);
+  const pixels = new Uint32Array(image.data.buffer);
+  const colors = toABGR(palette);
+
+  const offset = page * PAGE_PIXELS;
+  for (let i = 0; i < PAGE_PIXELS; i++) {
+    const pixel = memory[offset + i];
+    pixels[i] = colors[pixel & 0x0f];
+  }
+
+  ctx.putImageData(image, 0, 0);
+}
+
+function SpriteBankPage({ page }: { page: number }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const draw = ({
+      memory,
+      palette,
+    }: {
+      memory: Uint8Array;
+      palette: PaletteType;
+    }) => {
+      drawPage(canvas, memory, palette, page);
+    };
+
+    draw(useProjectStore.getState());
+
+    // redraw outside of react -> update pixels, not mount/unmount components
+    return useProjectStore.subscribe((state, prev) => {
+      if (state.memory !== prev.memory || state.palette !== prev.palette) {
+        draw(state);
+      }
+    });
+  }, [page]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      className="bg-black w-sprite-bank-width h-sprite-bank-height pixelated"
+      width={PAGE_COLS * CELL_SIZE}
+      height={PAGE_ROWS * CELL_SIZE}
+    ></canvas>
+  );
+}
+
+export function SpriteBankViewer() {
   const [selectedPage, setSelectedPage] = useState<string>("page-0");
 
   return (
     <TabSwitch
-      tabs={[
-        {
-          label: "0",
-          id: "page-0",
-          content: <PanelContent page={0} />,
-        },
-        {
-          label: "1",
-          id: "page-1",
-          content: <PanelContent page={1} />,
-        },
-        {
-          label: "2",
-          id: "page-2",
-          content: <PanelContent page={2} />,
-        },
-        {
-          label: "3",
-          id: "page-3",
-          content: <PanelContent page={3} />,
-        },
-      ]}
+      tabs={Array.from({ length: 4 }, (_, i) => ({
+        label: `${i}`,
+        id: `page-${i}`,
+        content: <SpriteBankPage page={i} />,
+      }))}
       selected={selectedPage}
       onChange={(id: string) => {
         setSelectedPage(id);
@@ -85,7 +134,7 @@ export default function SpriteEditor() {
     >
       <section className="grid grid-cols-[auto_auto_auto] gap-2 max-w-fit">
         <Toolbar />
-        <DrawingArea width={8} height={8} />
+        <DrawingArea width={CELL_SIZE} height={CELL_SIZE} />
         <Palette colors={useProjectStore.getState().palette} />
       </section>
       <section className="grid gap-2 max-w-fit ml-10">
