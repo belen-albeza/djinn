@@ -71,7 +71,13 @@ function drawPage(
   ctx.putImageData(image, 0, 0);
 }
 
-function SpriteBankPage({ page }: { page: number }) {
+function SpriteBankPage({
+  page,
+  selectedCell,
+}: {
+  page: number;
+  selectedCell: number;
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -98,25 +104,55 @@ function SpriteBankPage({ page }: { page: number }) {
     });
   }, [page]);
 
+  const isSelectedCellVisible =
+    selectedCell >= page * PAGE_ROWS * PAGE_COLS &&
+    selectedCell < (page + 1) * PAGE_ROWS * PAGE_COLS;
+
+  const offsetCell = selectedCell % (PAGE_COLS * PAGE_ROWS);
+
+  const col = offsetCell % PAGE_COLS;
+  const row = Math.floor(offsetCell / PAGE_COLS);
+
+  const Frame = () => {
+    if (isSelectedCellVisible) {
+      return (
+        <div
+          className="absolute top-0 left-0 w-sprite-bank-cell h-sprite-bank-cell shadow-[0_0_0_4px_var(--color-paper),0_0_0_8px_var(--color-ink)]"
+          style={{
+            top: `${row * CELL_SIZE * 4}px`,
+            left: `${col * CELL_SIZE * 4}px`,
+          }}
+        ></div>
+      );
+    }
+    return null;
+  };
+
   return (
-    <canvas
-      ref={canvasRef}
-      className="bg-black w-sprite-bank-width h-sprite-bank-height pixelated"
-      width={PAGE_COLS * CELL_SIZE}
-      height={PAGE_ROWS * CELL_SIZE}
-    ></canvas>
+    <div className="overflow-hidden">
+      <div className="relative border-4 border-black content-box">
+        <Frame />
+        <canvas
+          ref={canvasRef}
+          className="bg-black w-sprite-bank-width h-sprite-bank-height pixelated "
+          width={PAGE_COLS * CELL_SIZE}
+          height={PAGE_ROWS * CELL_SIZE}
+        ></canvas>
+      </div>
+    </div>
   );
 }
 
 export function SpriteBankViewer() {
   const [selectedPage, setSelectedPage] = useState<string>("page-0");
+  const [selectedCell, setSelectedCell] = useState<number>(0);
 
   return (
     <TabSwitch
       tabs={Array.from({ length: 4 }, (_, i) => ({
         label: `${i}`,
         id: `page-${i}`,
-        content: <SpriteBankPage page={i} />,
+        content: <SpriteBankPage page={i} selectedCell={selectedCell} />,
       }))}
       selected={selectedPage}
       onChange={(id: string) => {

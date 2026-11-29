@@ -51,6 +51,7 @@
   /* spacing */
   --sprite-bank-canvas-width: 128px; /* 16 columns of 8-pixel wide sprites */
   --sprite-bank-canvas-height: 32px; /* 4 rows of 8-pixel high sprites */
+  --spacing-sprite-bank-cell: calc(8px * 4);
   --spacing-sprite-bank-width: calc( 4 * var(--sprite-bank-canvas-width));
   --spacing-sprite-bank-height: calc( 4 * var(--sprite-bank-canvas-height));
   --spacing-sprite-canvas: 512px;
