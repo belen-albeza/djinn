@@ -1,7 +1,9 @@
 use wasm_bindgen::prelude::*;
 
 use djinn_core::cart::Rom;
-use djinn_core::devices::{DeviceSet, VIDEO_HEIGHT, VIDEO_WIDTH};
+use djinn_core::devices::{
+    DeviceSet, SpriteBank, VIDEO_HEIGHT, VIDEO_WIDTH, console::ConsoleDevice, video::VideoDevice,
+};
 use djinn_core::vm::{Devices, Machine, memory::Globals, memory::Locals};
 
 use crate::error::DjinnError;
@@ -20,10 +22,13 @@ pub struct Emulator {
 
 impl Emulator {
     pub fn new(cart: djinnc::Cartridge, palette: [u32; 16]) -> Self {
+        let mut video = VideoDevice::new();
+        video.set_sprites(SpriteBank::from(cart.memory()));
+
         Self {
             title: cart.title().to_string(),
             vm: Machine::new(
-                DeviceSet::default(),
+                DeviceSet::new(video, ConsoleDevice::default()),
                 cart.rom().clone(),
                 Locals::new(),
                 Globals::new(),

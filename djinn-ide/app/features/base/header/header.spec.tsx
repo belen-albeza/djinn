@@ -12,14 +12,24 @@ import {
   useProjectStore,
   type ProjectSnapshot,
 } from "~/features/base/project.store";
+import { emptyMemory } from "~/features/base/project-memory";
 import Header from "./header";
 
 function anyPalette(): Palette {
   return [...defaultProject.palette];
 }
 
+function anyMemory(): Uint8Array {
+  return emptyMemory();
+}
+
 function anyProjectWithTitle(title: string): ProjectSnapshot {
-  return { title, sourceCode: "", palette: anyPalette() };
+  return {
+    title,
+    sourceCode: "",
+    palette: anyPalette(),
+    memory: anyMemory(),
+  };
 }
 
 beforeEach(() => {

@@ -3,6 +3,11 @@ use crate::devices::DeviceType;
 use crate::error::{Result, RuntimeError};
 use crate::vm::ValueStack;
 
+pub mod sprite_bank;
+use sprite_bank::SpriteBank;
+
+pub use sprite_bank::BANK_PIXEL_LENGTH;
+
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum VideoApi {
     Clear = 0x00,
@@ -34,6 +39,7 @@ pub const VIDEO_HEIGHT: usize = 144;
 pub struct VideoDevice {
     video_buffer: [u8; VIDEO_WIDTH * VIDEO_HEIGHT],
     z_buffer: [i32; VIDEO_WIDTH * VIDEO_HEIGHT],
+    sprites: SpriteBank,
 }
 
 impl VideoDevice {
@@ -41,7 +47,12 @@ impl VideoDevice {
         Self {
             video_buffer: [0; VIDEO_WIDTH * VIDEO_HEIGHT],
             z_buffer: [i32::MIN; VIDEO_WIDTH * VIDEO_HEIGHT],
+            sprites: SpriteBank::default(),
         }
+    }
+
+    pub fn set_sprites(&mut self, sprites: SpriteBank) {
+        self.sprites = sprites;
     }
 
     pub fn buffer(&self) -> &[u8] {

@@ -5,6 +5,7 @@ use crate::vm::{Devices, ValueStack};
 pub mod console;
 pub mod video;
 
+pub use video::sprite_bank::SpriteBank;
 pub use video::{VIDEO_HEIGHT, VIDEO_WIDTH};
 
 #[repr(u8)]
@@ -34,17 +35,17 @@ pub struct DeviceSet {
 }
 
 impl DeviceSet {
-    pub fn new() -> Self {
-        Self {
-            video: video::VideoDevice::default(),
-            console: console::ConsoleDevice::default(),
-        }
+    pub fn new(video: video::VideoDevice, console: console::ConsoleDevice) -> Self {
+        Self { video, console }
     }
 }
 
 impl Default for DeviceSet {
     fn default() -> Self {
-        Self::new()
+        Self::new(
+            video::VideoDevice::default(),
+            console::ConsoleDevice::default(),
+        )
     }
 }
 

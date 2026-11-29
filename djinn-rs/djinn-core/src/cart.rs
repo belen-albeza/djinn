@@ -2,6 +2,7 @@ use std::collections::HashMap;
 use std::rc::Rc;
 
 use crate::asm::{Instruction, ProcessDefinition, ProcessType};
+use crate::devices::video::BANK_PIXEL_LENGTH as SPRITE_BANK_BYTE_LENGTH;
 use crate::error::{Result, RuntimeError};
 use crate::vm::RomProvider;
 
@@ -34,17 +35,21 @@ impl RomProvider for Rom {
     }
 }
 
+pub const MEMORY_SIZE: usize = SPRITE_BANK_BYTE_LENGTH;
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct Cartridge {
     title: String,
     rom: Rom,
+    memory: [u8; MEMORY_SIZE],
 }
 
 impl Cartridge {
-    pub fn new(title: &str, rom: Rom) -> Self {
+    pub fn new(title: &str, rom: Rom, memory: [u8; MEMORY_SIZE]) -> Self {
         Self {
             title: title.to_string(),
             rom,
+            memory,
         }
     }
 
@@ -54,5 +59,9 @@ impl Cartridge {
 
     pub fn rom(&self) -> &Rom {
         &self.rom
+    }
+
+    pub fn memory(&self) -> &[u8; MEMORY_SIZE] {
+        &self.memory
     }
 }
