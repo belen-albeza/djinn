@@ -1,6 +1,12 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { createJSONStorage, persist } from "zustand/middleware";
 import { z } from "zod";
+import {
+  emptyMemory,
+  encodeMemory,
+  memoryCodec,
+  memorySchema,
+} from "./project-memory";
 
 type TupleOf<
   T,
@@ -19,6 +25,7 @@ export const projectSchema = z.object({
       val.length === 16 &&
       val.every((n) => typeof n === "number"),
   ),
+  memory: memorySchema,
 });
 
 export type ProjectSnapshot = z.infer<typeof projectSchema>;
@@ -33,12 +40,14 @@ export const defaultProject: ProjectSnapshot = {
   title: "",
   sourceCode: "",
   palette: defaultPalette,
+  memory: emptyMemory(),
 };
 
 interface ProjectStore extends ProjectSnapshot {
   setProject: (project: ProjectSnapshot) => void;
   setTitle: (title: string) => void;
   setSourceCode: (source: string) => void;
+  setMemory: (memory: Uint8Array) => void;
   reset: () => void;
 }
 
@@ -54,10 +63,22 @@ export const useProjectStore = create<ProjectStore>()(
       setProject: (project) => set({ ...defaultProject, ...project }),
       setTitle: (title) => set({ title }),
       setSourceCode: (source) => set({ sourceCode: source }),
+      setMemory: (memory: Uint8Array) => set({ memory }),
     }),
     {
       name: "project",
       partialize: toProjectSnapshot,
+      storage: createJSONStorage(() => localStorage, {
+        replacer: (key, value) =>
+          key === "memory" && value instanceof Uint8Array
+            ? encodeMemory(value)
+            : value,
+        reviver: (key, value) => {
+          if (key !== "memory") return value;
+          const result = z.safeDecode(memoryCodec, value as string[]);
+          return result.success ? result.data : emptyMemory();
+        },
+      }),
     },
   ),
 );

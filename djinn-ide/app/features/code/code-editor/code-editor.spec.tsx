@@ -9,9 +9,14 @@ import {
   type ProjectSnapshot,
 } from "~/features/base/project.store";
 import { useStatusBarStore } from "~/features/base/status-bar/status.store";
+import { emptyMemory } from "~/features/base/project-memory";
 
 function anyPalette(): Palette {
   return [...defaultProject.palette];
+}
+
+function anyMemory(): Uint8Array {
+  return emptyMemory();
 }
 
 await mockAsmLezer();
@@ -24,7 +29,12 @@ afterAll(() => {
 const { default: CodeEditor } = await import("./code-editor");
 
 function anyProjectWithSourceCode(sourceCode: string): ProjectSnapshot {
-  return { title: "Lorem", sourceCode, palette: anyPalette() };
+  return {
+    title: "Lorem",
+    sourceCode,
+    palette: anyPalette(),
+    memory: anyMemory(),
+  };
 }
 
 describe("CodeEditor", () => {

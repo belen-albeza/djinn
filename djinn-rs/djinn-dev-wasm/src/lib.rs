@@ -13,14 +13,20 @@ pub struct Project {
     title: String,
     #[serde(rename = "sourceCode")]
     source_code: String,
-    #[serde(rename = "palette")]
     palette: [u32; 16],
+    #[serde(with = "serde_bytes")]
+    #[tsify(type = "Uint8Array")]
+    memory: [u8; djinn_core::cart::MEMORY_SIZE],
 }
 
 #[wasm_bindgen]
 pub fn build(project: Project) -> Result<Emulator, DjinnErrorList> {
-    let cart = djinnc::bundle(&project.title, &project.source_code.to_ascii_lowercase())
-        .map_err(|e| DjinnErrorList(vec![DjinnError::from(e)]))?;
+    let cart = djinnc::bundle(
+        &project.title,
+        &project.source_code.to_ascii_lowercase(),
+        &project.memory,
+    )
+    .map_err(|e| DjinnErrorList(vec![DjinnError::from(e)]))?;
     Ok(Emulator::new(cart, project.palette))
 }
 
