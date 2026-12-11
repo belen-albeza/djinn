@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export const SHEET_WIDTH = 128; // sprite sheet is 16x16 cells of 8x8 pixels
+
 export const SPRITE_BYTES = SHEET_WIDTH * SHEET_WIDTH;
 export const MEMORY_SIZE = SPRITE_BYTES;
 
