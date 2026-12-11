@@ -3,43 +3,11 @@ import {
   useProjectStore,
   type Palette as PaletteType,
 } from "~/features/base/project.store";
+import { CELL_SIZE, useSpriteSheetView } from "./spritesheet";
 import TabSwitch from "~/ui/tab-switch";
 
-export const CELL_SIZE = 8;
 const PAGE_ROWS = 4;
 const PAGE_COLS = 16;
-const PAGE_PIXELS = PAGE_COLS * CELL_SIZE * PAGE_ROWS * CELL_SIZE;
-
-// Uint32 array stores in little endian, but image data is RGBA, so we need to convert to ABGR
-function toABGR(palette: PaletteType): Uint32Array {
-  return Uint32Array.from(
-    palette,
-    (rgb) =>
-      0xff000000 | ((rgb & 0xff) << 16) | (rgb & 0xff00) | ((rgb >> 16) & 0xff),
-  );
-}
-
-function drawPage(
-  canvas: HTMLCanvasElement,
-  memory: Uint8Array,
-  palette: PaletteType,
-  page: number,
-) {
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-
-  const image = new ImageData(PAGE_COLS * CELL_SIZE, PAGE_ROWS * CELL_SIZE);
-  const pixels = new Uint32Array(image.data.buffer);
-  const colors = toABGR(palette);
-
-  const offset = page * PAGE_PIXELS;
-  for (let i = 0; i < PAGE_PIXELS; i++) {
-    const pixel = memory[offset + i];
-    pixels[i] = colors[pixel & 0x0f];
-  }
-
-  ctx.putImageData(image, 0, 0);
-}
 
 function SpriteBankPage({
   page,
@@ -52,29 +20,12 @@ function SpriteBankPage({
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    const draw = ({
-      memory,
-      palette,
-    }: {
-      memory: Uint8Array;
-      palette: PaletteType;
-    }) => {
-      drawPage(canvas, memory, palette, page);
-    };
-
-    draw(useProjectStore.getState());
-
-    // redraw outside of react -> update pixels, not mount/unmount components
-    return useProjectStore.subscribe((state, prev) => {
-      if (state.memory !== prev.memory || state.palette !== prev.palette) {
-        draw(state);
-      }
-    });
-  }, [page]);
+  useSpriteSheetView(canvasRef, {
+    x: 0,
+    y: page * PAGE_ROWS * CELL_SIZE,
+    width: PAGE_COLS * CELL_SIZE,
+    height: PAGE_ROWS * CELL_SIZE,
+  });
 
   const isSelectedCellVisible =
     selectedCell >= page * PAGE_ROWS * PAGE_COLS &&
@@ -131,7 +82,11 @@ function SpriteBankPage({
   );
 }
 
-export default function SpriteBankViewer() {
+export default function SpriteBankViewer({
+  onSpriteSelectionChange,
+}: {
+  onSpriteSelectionChange?: (cell: number) => void;
+}) {
   const [selectedPage, setSelectedPage] = useState<string>("page-0");
   const [selectedCell, setSelectedCell] = useState<number>(0);
 
@@ -144,7 +99,10 @@ export default function SpriteBankViewer() {
           <SpriteBankPage
             page={i}
             selectedCell={selectedCell}
-            onCellClick={(cell) => setSelectedCell(cell)}
+            onCellClick={(cell) => {
+              setSelectedCell(cell);
+              onSpriteSelectionChange?.(cell);
+            }}
           />
         ),
       }))}

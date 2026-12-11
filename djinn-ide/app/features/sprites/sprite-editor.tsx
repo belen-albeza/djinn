@@ -1,9 +1,12 @@
-import { useProjectStore } from "~/features/base/project.store";
-import Button from "~/ui/button";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { EyedropperIcon } from "@phosphor-icons/react";
 
+import { useProjectStore } from "~/features/base/project.store";
+import Button from "~/ui/button";
 import { Palette } from "./palette";
-import SpriteBankViewer, { CELL_SIZE } from "./sprite-bank";
+
+import SpriteBankViewer from "./sprite-bank";
+import { spriteRect, useSpriteSheetView, type Rect } from "./spritesheet";
 
 export function Toolbar() {
   return (
@@ -13,23 +16,26 @@ export function Toolbar() {
   );
 }
 
-export function DrawingArea({
-  width,
-  height,
-}: {
-  width: number;
-  height: number;
-}) {
+export function DrawingArea({ rect }: { rect: Rect }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useSpriteSheetView(canvasRef, rect);
+
   return (
     <canvas
-      className="bg-black w-sprite-canvas h-sprite-canvas"
-      width={width}
-      height={height}
+      className="bg-black w-sprite-canvas h-sprite-canvas pixelated"
+      width={rect.width}
+      height={rect.height}
+      ref={canvasRef}
     ></canvas>
   );
 }
 
 export default function SpriteEditor() {
+  const [selectedSprite, setSelectedSprite] = useState<number>(0);
+
+  const palette = useProjectStore.getState().palette;
+
   return (
     <article
       data-testid="sprite-editor"
@@ -37,11 +43,11 @@ export default function SpriteEditor() {
     >
       <section className="grid grid-cols-[auto_auto_auto] gap-2 max-w-fit">
         <Toolbar />
-        <DrawingArea width={CELL_SIZE} height={CELL_SIZE} />
-        <Palette colors={useProjectStore.getState().palette} />
+        <DrawingArea rect={spriteRect(selectedSprite, 1, 1)} />
+        <Palette colors={palette} />
       </section>
       <section className="grid gap-2 max-w-fit ml-10">
-        <SpriteBankViewer />
+        <SpriteBankViewer onSpriteSelectionChange={setSelectedSprite} />
       </section>
     </article>
   );
