@@ -7,8 +7,9 @@ export function saveProject() {
   if (!getCanSave()) return;
 
   const readCode = useEditorStore.getState().readCodeFn;
-  if (!readCode) return;
+  if (readCode) {
+    useProjectStore.getState().setSourceCode(readCode());
+  }
 
-  useProjectStore.getState().setSourceCode(readCode());
   useStatusBarStore.getState().notifySaved();
 }
