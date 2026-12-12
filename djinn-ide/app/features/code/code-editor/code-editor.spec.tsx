@@ -1,5 +1,6 @@
-import { it, expect, describe, afterAll, beforeEach } from "bun:test";
+import { it, expect, describe, afterAll, beforeEach, test } from "bun:test";
 import { render, getByTestId } from "@testing-library/react";
+import { EditorView } from "@codemirror/view";
 import { mockAsmLezer, restoreAsmLezer } from "#test/asm-lezer";
 import { restoreDjinnDevWasm } from "#test/djinn-dev-wasm";
 import {
@@ -37,6 +38,19 @@ function anyProjectWithSourceCode(sourceCode: string): ProjectSnapshot {
   };
 }
 
+function replaceSourceCode(container: HTMLElement, sourceCode: string) {
+  const codeMirrorView = EditorView.findFromDOM(
+    getByTestId(container, "code-editor"),
+  )!;
+  codeMirrorView.dispatch({
+    changes: {
+      from: 0,
+      to: codeMirrorView.state.doc.length,
+      insert: sourceCode,
+    },
+  });
+}
+
 describe("CodeEditor", () => {
   beforeEach(() => {
     useStatusBarStore.getState().reset();
@@ -49,4 +63,15 @@ describe("CodeEditor", () => {
     const editor = getByTestId(container, "code-editor-content");
     expect(editor.textContent).toContain("; Hello, world!");
   });
+});
+
+test("Bug 146 - Save code on unmount", async () => {
+  useProjectStore.setState(anyProjectWithSourceCode("; old"));
+  const { container, unmount } = render(<CodeEditor />);
+
+  replaceSourceCode(container, "; new");
+  unmount();
+
+  expect(useProjectStore.getState().sourceCode).toBe("; new");
+  expect(useStatusBarStore.getState().savedTick).toBe(1);
 });

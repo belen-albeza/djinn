@@ -10,11 +10,6 @@ import {
 import type { Route } from "./+types/root";
 
 import Ide from "~/features/base/ide";
-import {
-  useProjectStore,
-  type ProjectSnapshot,
-} from "~/features/base/project.store";
-
 import "./app.css";
 
 export const links: Route.LinksFunction = () => [

@@ -2,10 +2,7 @@ import { NavLink } from "react-router";
 import {
   ScrollIcon,
   GhostIcon,
-  TextAaIcon,
-  MapTrifoldIcon,
   WaveformIcon,
-  MusicNoteIcon,
   type Icon as IconType,
 } from "@phosphor-icons/react";
 
@@ -47,10 +44,7 @@ export default function NavBar({ className }: { className?: string }) {
       <menu className="flex direction-row gap-4 text-label h-full">
         <NavBarItem title="Code" to="/" icon={ScrollIcon} />
         <NavBarItem title="Sprites" to="/sprites/" icon={GhostIcon} />
-        <NavBarItem title="Map" to="/map/" icon={MapTrifoldIcon} />
-        <NavBarItem title="Font" to="/font/" icon={TextAaIcon} />
         <NavBarItem title="Sfx" to="/sfx/" icon={WaveformIcon} />
-        <NavBarItem title="Music" to="/music/" icon={MusicNoteIcon} />
       </menu>
     </nav>
   );
