@@ -1,4 +1,5 @@
 import { useRef, useEffect } from "react";
+import { saveProject } from "~/features/base/shortcuts/actions/save-project";
 
 import { basicSetup } from "codemirror";
 import { EditorView, keymap } from "@codemirror/view";
@@ -84,6 +85,13 @@ export default function CodeEditor() {
     view.focus();
 
     return () => {
+      // save code into the project if there has been any changes
+      const code = view.state.doc.toString();
+      if (code !== useProjectStore.getState().sourceCode) {
+        saveProject();
+      }
+
+      // clean up the rest
       useEditorStore.getState().setReadCodeFn(null);
       viewRef.current = null;
       view.destroy();

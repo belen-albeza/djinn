@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useRef } from "react";
 import { EyedropperIcon } from "@phosphor-icons/react";
 
 import { useProjectStore } from "~/features/base/project.store";
