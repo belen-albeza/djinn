@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { PencilIcon } from "@phosphor-icons/react";
+import { PencilIcon, EraserIcon } from "@phosphor-icons/react";
 import ToggleGroup, { ToggleGroupItem } from "~/ui/toggle-group";
 
 import { useProjectStore } from "~/features/base/project.store";
@@ -17,6 +17,7 @@ export function Toolbar() {
     <section className="h-min">
       <ToggleGroup<DrawingTool> value={tool} onChange={setTool}>
         <ToggleGroupItem value="pencil" icon={PencilIcon} aria-label="Pencil" />
+        <ToggleGroupItem value="eraser" icon={EraserIcon} aria-label="Eraser" />
       </ToggleGroup>
     </section>
   );
