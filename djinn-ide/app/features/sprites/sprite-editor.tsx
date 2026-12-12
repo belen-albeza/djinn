@@ -1,17 +1,25 @@
 import { useState, useRef } from "react";
-import { EyedropperIcon } from "@phosphor-icons/react";
+import { PencilIcon, EraserIcon } from "@phosphor-icons/react";
+import ToggleGroup, { ToggleGroupItem } from "~/ui/toggle-group";
 
 import { useProjectStore } from "~/features/base/project.store";
-import Button from "~/ui/button";
 import { Palette } from "./palette";
 
 import SpriteBankViewer from "./sprite-bank";
 import { spriteRect, useSpriteSheetView, type Rect } from "./spritesheet";
 
+type DrawingTool = "pencil" | "eraser";
+
 export function Toolbar() {
   return (
     <section className="h-min">
-      <Button icon={EyedropperIcon} iconSize={32} variant="ghost" />
+      <ToggleGroup<DrawingTool>
+        value="pencil"
+        onChange={(value) => console.log(value)}
+      >
+        <ToggleGroupItem value="pencil" icon={PencilIcon} aria-label="Pencil" />
+        <ToggleGroupItem value="eraser" icon={EraserIcon} aria-label="Eraser" />
+      </ToggleGroup>
     </section>
   );
 }
@@ -46,7 +54,7 @@ export default function SpriteEditor() {
         <DrawingArea rect={spriteRect(selectedSprite, 1, 1)} />
         <Palette colors={palette} />
       </section>
-      <section className="grid gap-2 max-w-fit ml-10">
+      <section className="grid gap-2 max-w-fit ml-15">
         <SpriteBankViewer onSpriteSelectionChange={setSelectedSprite} />
       </section>
     </article>
