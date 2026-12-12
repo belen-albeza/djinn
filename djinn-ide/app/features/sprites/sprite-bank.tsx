@@ -68,7 +68,7 @@ function SpriteBankPage({
 
   return (
     <div className="overflow-hidden">
-      <div className="relative border-4 border-black content-box">
+      <div className="relative border-4 border-ink content-box">
         <Frame />
         <canvas
           ref={canvasRef}

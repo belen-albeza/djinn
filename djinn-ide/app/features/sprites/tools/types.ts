@@ -23,4 +23,5 @@ export interface Stroke {
 
 export interface Tool {
   begin(ctx: ToolContext, from: Point): Stroke;
+  shortcut: string;
 }

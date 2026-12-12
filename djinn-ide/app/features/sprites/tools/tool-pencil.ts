@@ -11,4 +11,5 @@ export const pencil: Tool = {
       },
     };
   },
+  shortcut: "p",
 };
